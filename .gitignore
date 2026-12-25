@@ -1,0 +1,15 @@
+# secrets and live data: NEVER upload these (data.db has the bot token)
+data.db
+data.db-*
+bot.json
+bot.json.*
+apikeys.json
+data.json
+economy.json
+panel_config.json
+site_accounts.db*
+panel_backups/
+log.log*
+__pycache__/
+*.pyc
+sounds/*.mp3
