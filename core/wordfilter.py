@@ -5,7 +5,7 @@
 
 Whole words only, so a banned word never hits the middle of a normal word ("class" is fine).
 Arabic is normalised first (tashkeel, tatweel, alef/ya/hamza variants, stretched letters),
-so a trick with stretched letters or spaces between them is still caught.
+so a trick like  ك ـــ ـس  or  كـــس  is still caught.
 """
 import re
 
