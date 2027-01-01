@@ -1,12 +1,19 @@
 """All the numbers and settings of the economy. Change them here."""
 CURRENCY = "🪙"
 START_BALANCE = 100                # what new users start with
-# daily salary: if 2% of the balance is less than 500 you get 500, otherwise you get 4% of the balance
-DAILY_MIN = 500                    # the minimum / fixed salary
-DAILY_LOW_PERCENT = 2              # the check: is this % of the balance below DAILY_MIN?
-DAILY_PERCENT = 4                  # the salary (in %) for everyone above that
+# daily salary: DAILY_PERCENT % of the balance, but never less than DAILY_MIN (so new players still get something)
+DAILY_MIN = 500
+DAILY_PERCENT = 4
+# streak bonus: every 5th claim the salary is multiplied by a random number from this range,
+# every 10th claim (it wins over the 5th) by a number from the second range
+DAILY_BONUS_5 = (2, 5)
+DAILY_BONUS_10 = (5, 20)
 DAILY_COOLDOWN = 8 * 60 * 60       # seconds (every 8 hours)
 MAX_AMOUNT = 1_000_000_000         # upper limit for slash number options
+
+# lottery: the winner has this chance that the prize is multiplied by a random number from the range
+LOTTERY_BONUS_CHANCE = 0.25
+LOTTERY_BONUS_RANGE = (2, 10)
 
 # coinflip
 COINFLIP_WIN_CHANCE = 0.60         # 0.50 = fair, 0.60 = you win 6 times out of 10

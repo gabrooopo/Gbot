@@ -1,3 +1,4 @@
+import random
 import time
 
 import discord
@@ -6,17 +7,25 @@ from discord.ext import commands
 
 from core.log import log, who
 
-from ._config import DAILY_COOLDOWN, DAILY_LOW_PERCENT, DAILY_MIN, DAILY_PERCENT
+from ._config import DAILY_BONUS_5, DAILY_BONUS_10, DAILY_COOLDOWN, DAILY_MIN, DAILY_PERCENT
 from ._helpers import fmt, fmt_time
 from ._storage import get_user, save_db
 from ._texts import lang_ctx, lang_slash, tr
 
 
 def daily_amount(balance: int) -> int:
-    """2% of the balance below 500 -> 500. Otherwise 4% of the balance."""
-    if balance * DAILY_LOW_PERCENT // 100 < DAILY_MIN:
-        return DAILY_MIN
-    return balance * DAILY_PERCENT // 100
+    """DAILY_PERCENT % of the balance, but never less than DAILY_MIN."""
+    return max(DAILY_MIN, balance * DAILY_PERCENT // 100)
+
+
+def streak_multiplier(count: int) -> int:
+    """`count` is the number of this claim (1, 2, 3 ...).
+    Every 10th claim: x random DAILY_BONUS_10. Else every 5th: x random DAILY_BONUS_5. Else x1."""
+    if count % 10 == 0:
+        return random.randint(*DAILY_BONUS_10)
+    if count % 5 == 0:
+        return random.randint(*DAILY_BONUS_5)
+    return 1
 
 
 def do_daily(user_id: int, lang: str = "en") -> str:
@@ -26,12 +35,20 @@ def do_daily(user_id: int, lang: str = "en") -> str:
     if left > 0:
         log("ECO", f"{who(user_id)} daily: still on cooldown ({fmt_time(left)} left)")
         return tr(lang, "daily_wait", time=fmt_time(left, lang))
-    reward = daily_amount(u["balance"])
+    count = u["daily_count"] + 1
+    base = daily_amount(u["balance"])
+    mult = streak_multiplier(count)
+    reward = base * mult
     u["balance"] += reward
     u["last_daily"] = now
+    u["daily_count"] = count
     save_db()
-    log("ECO", f"{who(user_id)} daily +{reward} (balance {u['balance']})")
-    return tr(lang, "daily_ok", amount=fmt(reward), balance=fmt(u["balance"]))
+    log("ECO", f"{who(user_id)} daily +{reward} (claim #{count}" + (f", streak bonus x{mult}" if mult > 1 else "") +
+        f") (balance {u['balance']})")
+    text = tr(lang, "daily_ok", amount=fmt(reward), balance=fmt(u["balance"]))
+    if mult > 1:
+        text += "\n" + tr(lang, "daily_bonus", mult=mult, n=count, base=fmt(base))
+    return text + "\n" + tr(lang, "daily_next", k=5 - count % 5)
 
 
 @commands.command(name="daily", aliases=["يومي", "راتب"])

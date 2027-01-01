@@ -43,4 +43,5 @@ def get_user(user_id: int) -> dict:
     u.setdefault("cf_bonus", 0)   # extra coinflips given by admins (addflips)
     u.setdefault("work_level", 0)  # bought in the store (0 to 10)
     u.setdefault("luck_level", 0)  # bought in the store (0 to 10)
+    u.setdefault("daily_count", 0)  # how many times the daily salary was claimed (for the streak bonus)
     return u
