@@ -17,7 +17,7 @@ from discord.ext import commands
 from core.log import log, who
 from core.permissions import is_owner, prefix_admin, slash_admin
 
-from ._config import MAX_AMOUNT
+from ._config import LOTTERY_BONUS_CHANCE, LOTTERY_BONUS_RANGE, MAX_AMOUNT
 from ._helpers import fmt
 from ._levels import user_lottery_weight
 from ._storage import get_user, lotteries, save_db
@@ -61,12 +61,22 @@ def lottery_draw(lid: str):
     # luck bought in the store makes you more likely to win
     weights = [user_lottery_weight(get_user(p)) for p in lot["players"]]
     winner = random.choices(lot["players"], weights=weights)[0]
-    pot = lot["fee"] * count
+    base = lot["fee"] * count
+    # a lucky winner (LOTTERY_BONUS_CHANCE) gets the prize multiplied by a random number
+    mult = random.randint(*LOTTERY_BONUS_RANGE) if random.random() < LOTTERY_BONUS_CHANCE else 1
+    pot = base * mult                          # what the winner really gets
     get_user(winner)["balance"] += pot
     del lotteries()[lid]
     save_db()
-    log("LOTTERY", f"lottery {lid} drawn: {who(winner)} won {pot} ({count} players)")
-    return {"winner": winner, "pot": pot, "count": count, "lang": lot["lang"]}, None
+    log("LOTTERY", f"lottery {lid} drawn: {who(winner)} won {pot} ({count} players)" + (f", LUCKY x{mult} (pot was {base})" if mult > 1 else ""))
+    return {"winner": winner, "pot": pot, "base": base, "mult": mult, "count": count, "lang": lot["lang"]}, None
+
+
+def bonus_line(result: dict) -> str:
+    """The extra line shown when the winner was lucky (empty otherwise)."""
+    if result.get("mult", 1) <= 1:
+        return ""
+    return "\n" + tr(result["lang"], "lot_bonus", mult=result["mult"], base=fmt(result["base"]))
 
 
 def lottery_cancel(lid: str):
@@ -166,14 +176,14 @@ class LotteryView(discord.ui.View):
             description=tr(
                 lang, "lot_final_desc",
                 winner=winner, pot=fmt(result["pot"]), count=result["count"],
-            ),
+            ) + bonus_line(result),
             color=discord.Color.gold(),
         )
         await interaction.response.edit_message(embed=final, view=None)
         self.stop()
         # a normal message, so the winner really gets pinged
         await interaction.followup.send(
-            tr(lang, "lot_winner", winner=winner, pot=fmt(result["pot"]), count=result["count"])
+            tr(lang, "lot_winner", winner=winner, pot=fmt(result["pot"]), count=result["count"]) + bonus_line(result)
         )
 
     async def on_cancel(self, interaction: discord.Interaction):
