@@ -15,6 +15,14 @@ MESSAGES = {
         "en": "🎁 you got {amount}!\nBalance: {balance}",
         "ar": "🎁 استلمت {amount}!\nرصيدك: {balance}",
     },
+    "daily_bonus": {
+        "en": "🔥 Streak bonus! Your salary was multiplied by **x{mult}** (claim #{n}, it was {base})",
+        "ar": "🔥 مكافأة التتابع! راتبك تضاعف **x{mult}** (المرة {n}، كان {base})",
+    },
+    "daily_next": {
+        "en": "Next multiplier in {k} claim(s)",
+        "ar": "المضاعفة الجاية بعد {k} استلام",
+    },
     "work_wait": {
         "en": "⏳ you are tired, work again in **{time}**",
         "ar": "⏳ انت تعبان، اشتغل مرة ثانية بعد **{time}**",
@@ -135,6 +143,10 @@ MESSAGES = {
     "lot_winner": {
         "en": "🎉 {winner} won the lottery and took **{pot}**!\n({count} players)",
         "ar": "🎉 {winner} فاز بالقرعة وأخذ **{pot}**!\n({count} مشاركين)",
+    },
+    "lot_bonus": {
+        "en": "🍀 LUCKY! The prize was multiplied by **x{mult}** (it was {base})",
+        "ar": "🍀 حظ عالي! الجائزة تضاعفت **x{mult}** (كانت {base})",
     },
     "lot_final_title": {"en": "🎟️ Lottery finished", "ar": "🎟️ القرعة خلصت"},
     "lot_final_desc": {
